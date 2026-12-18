@@ -14,6 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const LD_BLOCK = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
 const DIST = path.join(ROOT, 'dist');
 const CONTENT = path.join(ROOT, 'src/content');
 
@@ -1111,7 +1112,6 @@ test('no source claims to have been checked in the future', () => {
 	}
 });
 
-const LD_BLOCK = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
 
 function ldNodes(html) {
 	const out = [];
