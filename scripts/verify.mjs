@@ -14,6 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const LD_BLOCK = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
 const DIST = path.join(ROOT, 'dist');
 const CONTENT = path.join(ROOT, 'src/content');
 
@@ -1111,7 +1112,6 @@ test('no source claims to have been checked in the future', () => {
 	}
 });
 
-const LD_BLOCK = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
 
 function ldNodes(html) {
 	const out = [];
@@ -3100,4 +3100,17 @@ test('nothing publishes citations without being reviewable', () => {
 			`${name} publishes citations but is not a collection the review queue enumerates`,
 		);
 	}
+});
+
+test('source records have distinct page titles across the directory', async () => {
+ const fs = await import('node:fs/promises');
+ const titles = new Set();
+ for (const file of await fs.readdir('src/content/sources')) {
+  if (!file.endsWith('.json')) continue;
+  const html = await fs.readFile('dist/sources/' + file.slice(0,-5) + '/index.html', 'utf8');
+  const title = html.match(/<title>([^<]+)<\/title>/i)?.[1].trim().toLowerCase();
+  assert.ok(title && !titles.has(title),file);
+  titles.add(title);
+ }
+ assert.ok(titles.size > 3);
 });
