@@ -2032,3 +2032,16 @@ test('the position page ships every cross-module rule, cited', () => {
 		);
 	}
 });
+
+test('source records have distinct page titles across the directory', async () => {
+ const fs = await import('node:fs/promises');
+ const titles = new Set();
+ for (const file of await fs.readdir('src/content/sources')) {
+  if (!file.endsWith('.json')) continue;
+  const html = await fs.readFile('dist/sources/' + file.slice(0,-5) + '/index.html', 'utf8');
+  const title = html.match(/<title>([^<]+)<\/title>/i)?.[1].trim().toLowerCase();
+  assert.ok(title && !titles.has(title),file);
+  titles.add(title);
+ }
+ assert.ok(titles.size > 3);
+});
