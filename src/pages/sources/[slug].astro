@@ -20,6 +20,13 @@ export const getStaticPaths = (async () => {
 
 const { entry, corpus } = Astro.props;
 const d = entry.data;
+// Distinguish records for the same statute by their linked research topics.
+const sourceTitles: Record<string, string> = {
+ 'ca-labor-code-3700': 'California Labor Code § 3700 | Workers’ Compensation Coverage',
+ 'lab-3700': 'California Labor Code § 3700 | Employer Questions and Examples',
+ 'usc-42-4012a': '42 USC § 4012a | Lender Insurance Requirements',
+ 'usc-42-4012a-2': '42 USC § 4012a | Flood Insurance and Policy Comparison',
+};
 const path = `/sources/${entry.id}`;
 const stale = isStale(d.lastChecked, TODAY);
 
@@ -80,7 +87,7 @@ const jsonLd = graph(organization(), website(), breadcrumbs(trail), {
 ---
 
 <BaseLayout
-	title={d.title}
+	title={sourceTitles[entry.id] ?? d.title}
 	description={`Source record: ${d.title}, published by ${d.publisher}. ${d.claims.length} claims in the library depend on it.`}
 	jsonLd={jsonLd}
 	pageType="source"
